@@ -50,6 +50,7 @@
 
     measure();
     syncInteraction();
+    canvas.addEventListener('webglcontextrestored', syncInteraction);
     addMediaListener(reducedMotion, syncInteraction);
     addMediaListener(systemTheme, refreshPalette);
 
@@ -182,6 +183,7 @@
 
     measure();
     syncInteraction();
+    canvas.addEventListener('webglcontextrestored', syncInteraction);
     window.addEventListener('resize', handleResize, { passive: true });
     addMediaListener(reducedMotion, syncInteraction);
     addMediaListener(systemTheme, refreshPalette);

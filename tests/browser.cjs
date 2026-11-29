@@ -156,8 +156,12 @@ const { execFileSync } = require('node:child_process');
     });
     assert.equal(canLoseContext, true, 'Browser must support WebGL context-loss testing');
     await gpu.waitForFunction(() => document.querySelector('[data-atlas-background]').style.visibility === 'hidden');
+    await gpu.locator('.quiet-toggle').click();
+    await gpu.locator('.quiet-toggle').click();
     await gpu.evaluate(() => window.loseContext.restoreContext());
     await gpu.waitForFunction(() => document.querySelector('[data-atlas-background]').style.visibility !== 'hidden');
+    await gpu.mouse.move(200, 200);
+    await gpu.waitForSelector('[data-atlas-readout].is-active', { timeout: 2000 });
     assert.deepEqual(errors, []);
     console.log('PASS: keyboard/menu/no-JS, responsive tables, sharing, quiet/theme/storage, static fallback, shader failure, DPR budget, WebGL recovery');
   } finally {
