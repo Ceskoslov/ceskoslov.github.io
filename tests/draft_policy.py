@@ -55,4 +55,14 @@ with tempfile.TemporaryDirectory(prefix='draft-policy-') as directory:
     policy('sync', 1)
     assert git('show', ':content/writing/private [1].md').stdout == draft
     assert article.read_bytes() == draft + b'Unstaged addition\n'
-print('PASS: staged draft detection, local file preservation, literal ignores, publishing, commit hook, staged edit protection')
+    article.write_bytes(draft)
+    exclude = repo / '.git/info/exclude'
+    broken_exclude = '# BEGIN local draft exclusions (scripts/drafts.py)\n'
+    exclude.write_text(broken_exclude)
+    staged = git('ls-files', '--stage', '--', str(article)).stdout
+    result = policy('sync', 1)
+    assert b'Unclosed managed draft exclusions block' in result.stderr
+    assert git('ls-files', '--stage', '--', str(article)).stdout == staged
+    assert article.read_bytes() == draft
+    assert exclude.read_text() == broken_exclude
+print('PASS: staged draft detection, local file preservation, literal ignores, publishing, commit hook, staged edit protection, malformed exclusions')

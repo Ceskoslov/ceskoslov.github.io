@@ -57,11 +57,6 @@ def sync():
     drafts = sorted(p.as_posix() for p in Path('content').rglob('*.md') if is_draft(p.read_bytes()))
     if any('\n' in name or '\r' in name for name in drafts):
         raise ValueError('Draft filenames containing newlines are unsupported')
-    tracked = set(indexed_paths())
-    # --cached preserves local files; omit --force to protect staged edits.
-    removals = [name for name in drafts if name in tracked]
-    if removals:
-        subprocess.run(['git', 'rm', '--cached', '--', *removals], check=True)
     exclude = Path(git('rev-parse', '--git-path', 'info/exclude').decode().strip())
     content = exclude.read_text() if exclude.exists() else ''
     if START in content:
@@ -69,6 +64,11 @@ def sync():
         if END not in tail:
             raise ValueError('Unclosed managed draft exclusions block')
         content = before + tail.split(END, 1)[1]
+    tracked = set(indexed_paths())
+    # --cached preserves local files; omit --force to protect staged edits.
+    removals = [name for name in drafts if name in tracked]
+    if removals:
+        subprocess.run(['git', 'rm', '--cached', '--', *removals], check=True)
     exclude.parent.mkdir(parents=True, exist_ok=True)
     exclude.write_text(content.rstrip() + '\n\n' + START + '\n' + '\n'.join(ignore_path(p) for p in drafts) + '\n' + END + '\n')
     print(f'{len(drafts)} local draft(s) ignored; {len(removals)} removed from the index. Markdown files preserved.')
