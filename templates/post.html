@@ -5,7 +5,7 @@
 {% block content %}
 <article class="post">
   <header class="post-header">
-    <a class="back-link" href="{{ config.base_url | safe }}">← Back to posts</a>
+    <a class="back-link" href="{{ get_url(path='@/writing/_index.md') | safe }}">← Back to posts</a>
     <div class="post-header__meta">
       <time datetime="{{ page.date }}">{{ page.date | date(format="%Y.%m.%d") }}</time>
       <span>{{ page.reading_time }} min read</span>

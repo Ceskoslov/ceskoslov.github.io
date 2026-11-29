@@ -1074,7 +1074,7 @@ svg {
   color: var(--accent);
 }
 
-.theme-toggle {
+.theme-toggle:not([hidden]) {
   display: grid;
   width: 2rem;
   height: 2rem;

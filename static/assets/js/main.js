@@ -53,6 +53,7 @@
   }
 
   if (themeButton) {
+    themeButton.hidden = false;
     themeButton.addEventListener('click', function () {
       const current = root.dataset.theme;
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
