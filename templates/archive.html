@@ -22,11 +22,11 @@
             {% if month_key | int == month %}
             {% set posts = months[month_key] %}
             <section class="archive-month">
-              <h3>{{ posts[0].date | date(format="%m") }}</h3>
+              <h3>{{ posts[0].date | date(format="%B") }}</h3>
               <ol>
                 {% for post in posts %}
                   <li>
-                    <time datetime="{{ post.date }}">{{ post.date | date(format="%m.%d") }}</time>
+                    <time datetime="{{ post.date }}">{{ post.date | date(format="%d") }}</time>
                     <a href="{{ post.permalink | safe }}">{{ post.title }}</a>
                     <span>{{ post.reading_time }} min</span>
                   </li>

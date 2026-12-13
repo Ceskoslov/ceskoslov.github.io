@@ -6,22 +6,14 @@
 {% block content %}
 <article class="page-shell">
   <header class="page-header">
-    <p class="eyebrow"><span></span> Tag / Topic</p>
+    <p class="eyebrow"><a href="{{ get_url(path='tags', trailing_slash=true) | safe }}">All tags</a></p>
     <h1>#{{ term.name }}</h1>
     <p>{{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}.</p>
   </header>
-  <div class="page-content tag-sections">
-    <section class="tag-section">
-      <h2>#{{ term.name }}</h2>
-      <ol>
-        {% for post in term.pages %}
-          <li>
-            <a href="{{ post.permalink | safe }}">{{ post.title }}</a>
-            <time datetime="{{ post.date }}">{{ post.date | date(format="%Y.%m.%d") }}</time>
-          </li>
-        {% endfor %}
-      </ol>
-    </section>
+  <div class="post-grid">
+    {% for post in term.pages %}
+      {{<post_card post default_language={config.default_language} />}}
+    {% endfor %}
   </div>
 </article>
 {% endblock content %}
