@@ -19,8 +19,6 @@
       const atlas = atlasBackground || heroSpecimen ? makeContourAtlas(getSessionSeed()) : null;
       if (atlasBackground && atlas) initPageAtlasBackground(atlasBackground, atlas, atlasMotion);
       if (heroSpecimen && atlas) initHeroSpecimen(heroSpecimen, atlas, atlasMotion);
-      initAtlasReveals(atlasMotion);
-      initCardSurvey(atlas ? atlas.seed : 1);
     } catch (error) {
       // Decorative rendering must never prevent reading or navigation.
       root.classList.remove('has-atlas-motion');
@@ -154,31 +152,18 @@
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     const isHome = document.body.classList.contains('page-home');
     const isPost = document.body.classList.contains('page-post');
-    const isPage = document.body.classList.contains('page-page');
-    const profile = isHome
-      ? { drift: 0.18, density: 24 }
-      : isPost
-        ? { drift: 0.06, density: 21 }
-        : isPage
-          ? { drift: 0.1, density: 24 }
-          : { drift: 0.08, density: 24 };
+    const drift = isHome ? 0.18 : isPost ? 0.06 : 0.1;
     let width = 1;
     let height = 1;
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
-    let motionEnergy = 0;
-    let fieldEnergy = 0;
-    let phase = 0;
-    let lastPointerTime = 0;
     let pointerActive = false;
     let scrollTargetX = 0;
     let scrollTargetY = 0;
     let scrollCurrentX = 0;
     let scrollCurrentY = 0;
-    let densityTarget = profile.density;
-    let densityCurrent = profile.density;
     let frameId = 0;
 
     measure();
@@ -195,47 +180,31 @@
       width = Math.max(window.innerWidth, 1);
       height = Math.max(window.innerHeight, 1);
       renderer.resize(width, height, window.devicePixelRatio || 1);
-      currentX = targetX = clamp(currentX || width * 0.5, 0, width);
-      currentY = targetY = clamp(currentY || height * 0.5, 0, height);
+      currentX = targetX = width / 2;
+      currentY = targetY = height / 2;
       updateScrollTargets(true);
       drawField();
       updateReadout();
     }
 
     function drawField() {
-      renderer.render(
-        currentX,
-        currentY,
-        reducedMotion.matches ? 0 : fieldEnergy,
-        phase,
-        scrollCurrentX,
-        scrollCurrentY,
-        densityCurrent
-      );
+      renderer.render(currentX, currentY, 0, 0, scrollCurrentX, scrollCurrentY);
     }
 
     function renderFrame() {
       frameId = 0;
-      const desiredEnergy = pointerActive ? Math.max(0.16, motionEnergy) : 0;
       currentX = lerp(currentX, targetX, 0.2);
       currentY = lerp(currentY, targetY, 0.2);
-      motionEnergy *= 0.84;
-      fieldEnergy = lerp(fieldEnergy, desiredEnergy, 0.16);
       scrollCurrentX = lerp(scrollCurrentX, scrollTargetX, 0.12);
       scrollCurrentY = lerp(scrollCurrentY, scrollTargetY, 0.12);
-      densityCurrent = lerp(densityCurrent, densityTarget, 0.12);
-      phase += fieldEnergy * 0.2;
       drawField();
       updateReadout();
 
       if (
         Math.abs(currentX - targetX) > 0.15 ||
         Math.abs(currentY - targetY) > 0.15 ||
-        Math.abs(fieldEnergy - desiredEnergy) > 0.002 ||
         Math.abs(scrollCurrentX - scrollTargetX) > 0.0001 ||
-        Math.abs(scrollCurrentY - scrollTargetY) > 0.0001 ||
-        Math.abs(densityCurrent - densityTarget) > 0.01 ||
-        motionEnergy > 0.008
+        Math.abs(scrollCurrentY - scrollTargetY) > 0.0001
       ) requestFrame();
     }
 
@@ -246,23 +215,17 @@
         return;
       }
 
-      const now = performance.now();
-      const nextX = clamp(event.clientX, 0, width);
-      const nextY = clamp(event.clientY, 0, height);
-      const elapsed = Math.max(now - lastPointerTime, 16);
-      const distance = Math.sqrt(Math.pow(nextX - targetX, 2) + Math.pow(nextY - targetY, 2));
       pointerActive = true;
-      motionEnergy = Math.max(motionEnergy, clamp(distance / elapsed / 1.1, 0.2, 1));
-      targetX = nextX;
-      targetY = nextY;
-      lastPointerTime = now;
+      targetX = clamp(event.clientX, 0, width);
+      targetY = clamp(event.clientY, 0, height);
       requestFrame();
     }
 
     function clearPointer() {
-      if (!pointerActive && fieldEnergy < 0.025) return;
+      if (!pointerActive) return;
       pointerActive = false;
-      motionEnergy = 0;
+      targetX = width / 2;
+      targetY = height / 2;
       requestFrame();
     }
 
@@ -274,21 +237,12 @@
     function updateScrollTargets(immediate) {
       const scrollHeight = Math.max(document.documentElement.scrollHeight - height, 1);
       const progress = reducedMotion.matches ? 0.5 : clamp(window.scrollY / scrollHeight, 0, 1);
-      scrollTargetY = reducedMotion.matches ? 0 : (progress - 0.5) * profile.drift;
-      scrollTargetX = reducedMotion.matches ? 0 : Math.sin(progress * Math.PI * 2) * profile.drift * 0.1;
-
-      if (isHome) {
-        densityTarget = progress < 0.68
-          ? lerp(24, 30, progress / 0.68)
-          : lerp(30, 26, (progress - 0.68) / 0.32);
-      } else {
-        densityTarget = profile.density;
-      }
+      scrollTargetY = reducedMotion.matches ? 0 : (progress - 0.5) * drift;
+      scrollTargetX = reducedMotion.matches ? 0 : Math.sin(progress * Math.PI * 2) * drift * 0.1;
 
       if (immediate) {
         scrollCurrentX = scrollTargetX;
         scrollCurrentY = scrollTargetY;
-        densityCurrent = densityTarget;
       }
     }
 
@@ -318,13 +272,9 @@
       else mapX = (mapX - 0.5) * displayAspect / atlasAspect + 0.5;
       mapX += scrollCurrentX;
       mapY += scrollCurrentY;
-      const labelX = currentX > width - 170 ? currentX - 154 : currentX + 18;
-      const labelY = currentY > height - 82 ? currentY - 68 : currentY + 18;
       const altitude = Math.round(atlasData.sample(clamp(mapX, 0, 1), clamp(mapY, 0, 1)) * 2400);
 
-      readout.style.setProperty('--atlas-readout-x', clamp(labelX, 8, width - 146).toFixed(1) + 'px');
-      readout.style.setProperty('--atlas-readout-y', clamp(labelY, 8, height - 62).toFixed(1) + 'px');
-      readout.classList.toggle('is-active', !reducedMotion.matches && (pointerActive || fieldEnergy > 0.025));
+      readout.classList.toggle('is-active', !reducedMotion.matches && pointerActive);
       if (readoutX) readoutX.textContent = (clamp(mapX, 0, 1) * 100).toFixed(2).padStart(6, '0');
       if (readoutY) readoutY.textContent = (clamp(mapY, 0, 1) * 100).toFixed(2).padStart(6, '0');
       if (readoutAltitude) readoutAltitude.textContent = String(altitude).padStart(4, '0');
@@ -342,8 +292,10 @@
       window.removeEventListener('scroll', handleScroll);
       document.documentElement.removeEventListener('pointerleave', clearPointer);
       pointerActive = false;
-      motionEnergy = 0;
-      fieldEnergy = 0;
+      targetX = width / 2;
+      targetY = height / 2;
+      currentX = targetX;
+      currentY = targetY;
       updateScrollTargets(true);
       if (!reducedMotion.matches && renderer.supportsMotion()) {
         window.addEventListener('pointermove', handlePointer, { passive: true });
@@ -355,66 +307,92 @@
     }
   }
 
-  function initAtlasReveals(reducedMotion) {
-    const elements = Array.from(document.querySelectorAll('[data-atlas-reveal]'));
-    let observer = null;
-
-    if (!elements.length) return;
-
-    function syncRevealMode() {
-      if (observer) {
-        observer.disconnect();
-        observer = null;
+  // One height field for the projected surface and the static, back-to-front drawing.
+  function buildRelief(atlas) {
+    const columns = 256;
+    const rows = 192;
+    const points = new Float32Array(columns * rows * 3);
+    const indices = new Uint16Array((columns - 1) * (rows - 1) * 6);
+    let offset = 0;
+    for (let j = 0; j < rows; j++) {
+      const z = j / (rows - 1);
+      // Lower the nearest rows below the viewport even at maximum scroll.
+      const taper = clamp((1 - z) / 0.12, 0, 1);
+      for (let i = 0; i < columns; i++) {
+        const u = i / (columns - 1);
+        const x = (u - 0.5) * 3;
+        const k = j * columns + i;
+        const height = atlas.sample(u, z);
+        // Two winding ridges frame the comparatively level reading area.
+        const crest = 1.05 - 0.45 * z + 0.105 * Math.sin(15 * z + Math.sign(x));
+        const ridge = Math.exp(-Math.pow((Math.abs(x) - crest) / 0.25, 2));
+        const fold = Math.sin(22 * z + 4 * x) * 0.11 + Math.sin(53 * x + z * 18) * 0.018;
+        points[k * 3] = x;
+        points[k * 3 + 1] = z;
+        points[k * 3 + 2] = taper * (0.16 + ridge) * (0.13 + height * 0.63 + fold);
+        if (i && j) {
+          indices[offset++] = k - columns - 1;
+          indices[offset++] = k - columns;
+          indices[offset++] = k;
+          indices[offset++] = k;
+          indices[offset++] = k - 1;
+          indices[offset++] = k - columns - 1;
+        }
       }
-
-      if (reducedMotion.matches || !('IntersectionObserver' in window)) {
-        root.classList.remove('has-atlas-motion');
-        elements.forEach(function (element) {
-          element.classList.add('is-revealed');
-        });
-        return;
-      }
-
-      root.classList.add('has-atlas-motion');
-      elements.forEach(function (element) {
-        element.classList.remove('is-revealed');
-      });
-      observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          entry.target.classList.toggle('is-revealed', entry.isIntersecting);
-        });
-      }, { threshold: 0.32, rootMargin: '0px 0px -8% 0px' });
-      elements.forEach(function (element) {
-        observer.observe(element);
-      });
     }
-
-    syncRevealMode();
-    addMediaListener(reducedMotion, syncRevealMode);
+    return { columns, rows, points, indices };
   }
 
-  function initCardSurvey(seed) {
-    const random = mulberry32(seed ^ 0x51ed270b);
-    document.querySelectorAll('[data-card-coordinate]').forEach(function (coordinate) {
-      const x = (8 + random() * 84).toFixed(2).padStart(5, '0');
-      const y = (8 + random() * 84).toFixed(2).padStart(5, '0');
-      coordinate.textContent = x + ' / ' + y;
-    });
-  }
+  const reliefVertex = `
+    attribute vec3 a_position;
+    uniform vec2 u_resolution, u_focus, u_scroll_offset;
+    uniform float u_relief;
+    varying highp vec2 v_surface;
+    void main() {
+      vec2 eye = u_focus / u_resolution - 0.5;
+      float z = a_position.y - u_scroll_offset.y * 0.47;
+      float w = 1.3 - 0.6 * z;
+      float lift = a_position.z * u_relief * min(1.0, 0.48 + u_resolution.x / u_resolution.y * 0.45);
+      float x = a_position.x - u_scroll_offset.x + eye.x * (lift * 0.13 + (z - 0.5) * 0.06);
+      float y = 1.55 - 3.25 * z + lift * (1.0 - eye.y * 0.13);
+      gl_Position = vec4(x, y, 0.5 - z, w);
+      v_surface = a_position.yz;
+    }
+  `;
+
+  const reliefFragment = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    uniform vec3 u_terrain_high, u_terrain_line;
+    uniform vec2 u_resolution;
+    varying highp vec2 v_surface;
+    void main() {
+      // Filter the projected transects in screen space, including steep slopes.
+      float row = v_surface.x * clamp(u_resolution.y / 5.5, 84.0, 182.0);
+      float span = max(fwidth(row), 0.001);
+      float line = 1.0 - smoothstep(0.08, 0.95, abs(fract(row + 0.5) - 0.5) / span);
+      float slope = clamp(dFdx(v_surface.y) * u_resolution.x * 0.09, -1.0, 1.0);
+      float edge = smoothstep(0.04, 0.42, v_surface.y);
+      float ink = (0.22 + 0.72 * edge) * line + edge * (0.09 + 0.08 * slope);
+      gl_FragColor = vec4(mix(u_terrain_high, u_terrain_line, min(ink, 1.0)), 1.0);
+    }
+  `;
 
   function createAtlasHeatRenderer(atlasData, targetCanvas, options) {
     const isSpecimen = Boolean(options && options.profile === 'specimen');
+    const mesh = isSpecimen ? null : buildRelief(atlasData);
+    const reliefScale = document.body.classList.contains('page-post') ? 0.4 : 1;
     let buffer = targetCanvas || document.createElement('canvas');
     let gl = buffer.getContext('webgl', {
       alpha: true,
       antialias: false,
-      depth: false,
+      depth: !isSpecimen,
       preserveDrawingBuffer: !targetCanvas,
       powerPreference: 'low-power'
     }) || buffer.getContext('experimental-webgl', {
       alpha: true,
       antialias: false,
-      depth: false,
+      depth: !isSpecimen,
       preserveDrawingBuffer: !targetCanvas
     });
     let program = gl ? createProgram(gl) : null;
@@ -445,13 +423,21 @@
       gl.useProgram(program);
       const vertices = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-        -1, -1, 1, -1, -1, 1,
-        -1, 1, 1, -1, 1, 1
-      ]), gl.STATIC_DRAW);
+      if (mesh) {
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.points, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+        gl.enable(gl.DEPTH_TEST);
+        gl.uniform1f(gl.getUniformLocation(program, 'u_relief'), reliefScale);
+      } else {
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+          -1, -1, 1, -1, -1, 1,
+          -1, 1, 1, -1, 1, 1
+        ]), gl.STATIC_DRAW);
+      }
       const position = gl.getAttribLocation(program, 'a_position');
       gl.enableVertexAttribArray(position);
-      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(position, mesh ? 3 : 2, gl.FLOAT, false, 0, 0);
       locations = {
         resolution: gl.getUniformLocation(program, 'u_resolution'),
         focus: gl.getUniformLocation(program, 'u_focus'),
@@ -515,7 +501,7 @@
 
       if (gl) {
         gl.viewport(0, 0, buffer.width, buffer.height);
-      } else if (context) {
+      } else if (context && !mesh) {
         imageData = context.createImageData(buffer.width, buffer.height);
         baseField = new Float32Array(buffer.width * buffer.height);
         const displayAspect = displayWidth / displayHeight;
@@ -539,7 +525,7 @@
 
     function refreshPalette() {
       fallbackDirty = true;
-      const styles = getComputedStyle(root);
+      const styles = getComputedStyle(buffer);
       terrainLowColor = parseColor(styles.getPropertyValue('--terrain-low'), [38, 54, 58]);
       terrainHighColor = parseColor(styles.getPropertyValue('--terrain-high'), [228, 232, 227]);
       terrainLineColor = parseColor(styles.getPropertyValue('--terrain-line'), [82, 105, 111]);
@@ -562,13 +548,43 @@
         gl.uniform3fv(locations.terrainHigh, normalizeColor(terrainHighColor));
         gl.uniform3fv(locations.terrainLine, normalizeColor(terrainLineColor));
         gl.uniform3fv(locations.survey, normalizeColor(surveyColor));
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        if (mesh) {
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
+        } else {
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
         return;
       }
 
       if (fallbackDirty) {
-        renderCanvasFallback(displayWidth / 2, displayHeight / 2, 0, 0, 0, 0, contourDensity || 24);
+        if (mesh) drawStaticRelief();
+        else renderCanvasFallback(displayWidth / 2, displayHeight / 2, 0, 0, 0, 0, contourDensity || 24);
         fallbackDirty = false;
+      }
+    }
+
+    function drawStaticRelief() {
+      const { columns, rows, points } = mesh;
+      const { width, height } = buffer;
+      context.fillStyle = 'rgb(' + terrainHighColor.join(',') + ')';
+      context.strokeStyle = 'rgb(' + terrainLineColor.join(',') + ')';
+      context.lineWidth = 0.7;
+      const scale = reliefScale * Math.min(1, 0.48 + displayWidth / displayHeight * 0.45);
+      const step = Math.max(1, Math.round(rows * 3 / height));
+      for (let j = 0; j < rows; j += step) {
+        const z = j / (rows - 1);
+        const w = 1.3 - 0.6 * z;
+        context.beginPath();
+        for (let i = 0; i < columns; i++) {
+          const k = (j * columns + i) * 3;
+          const y = 1.55 - 3.25 * z + points[k + 2] * scale;
+          context.lineTo((1 + points[k] / w) * width / 2, (1 - y / w) * height / 2);
+        }
+        context.lineTo(width * 2, height * 2);
+        context.lineTo(-width, height * 2);
+        context.fill();
+        context.stroke();
       }
     }
 
@@ -658,7 +674,8 @@
     }
 
     function createProgram(webgl) {
-      const vertexSource = [
+      if (mesh && (!webgl.getExtension('OES_standard_derivatives') || !webgl.getContextAttributes().depth)) return null;
+      const vertexSource = mesh ? reliefVertex : [
         'attribute vec2 a_position;',
         'varying vec2 v_uv;',
         'void main() {',
@@ -666,7 +683,7 @@
         '  gl_Position = vec4(a_position, 0.0, 1.0);',
         '}'
       ].join('\n');
-      const fragmentSource = [
+      const fragmentSource = mesh ? reliefFragment : [
         'precision highp float;',
         'varying vec2 v_uv;',
         'uniform vec2 u_resolution;',

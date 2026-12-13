@@ -145,6 +145,20 @@ const { execFileSync } = require('node:child_process');
     await gpu.goto(base);
     await gpu.waitForSelector('[data-atlas-renderer]');
     assert.equal(await gpu.locator('canvas').evaluateAll(nodes => nodes.every(c => c.width * c.height <= 2003000)), true);
+    const reliefState = () => gpu.evaluate(() => {
+      const gl = document.querySelector('[data-atlas-background]').getContext('webgl');
+      const program = gl.getParameter(gl.CURRENT_PROGRAM);
+      const uniform = name => Array.from(gl.getUniform(program, gl.getUniformLocation(program, name)));
+      return { depth: gl.isEnabled(gl.DEPTH_TEST), focus: uniform('u_focus'), offset: uniform('u_scroll_offset') };
+    });
+    const initial = await reliefState();
+    assert.equal(initial.depth, true);
+    await gpu.mouse.move(100, 120);
+    await gpu.waitForSelector('[data-atlas-readout].is-active');
+    assert.notDeepEqual((await reliefState()).focus, initial.focus);
+    await gpu.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
+    await gpu.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    assert.notDeepEqual((await reliefState()).offset, initial.offset);
     const canLoseContext = await gpu.evaluate(() => {
       const canvas = document.querySelector('[data-atlas-background]');
       if (canvas.dataset.atlasRenderer !== 'webgl') return false;
