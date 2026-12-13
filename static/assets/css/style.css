@@ -1,15 +1,16 @@
 :root {
-  --paper: #f8f6ef;
-  --paper-deep: #dde2df;
-  --ink: #202721;
-  --muted: #595e55;
-  --line: #cbcabe;
-  --accent: #b33c21;
-  --selection: #d8aaa1;
-  --terrain-low: #26363a;
-  --terrain-high: #e4e8e3;
-  --terrain-line: #52696f;
-  --survey-accent: #b33c21;
+  --paper: #f5f4eb;
+  --paper-deep: #e1e9de;
+  --ink: #152e28;
+  --muted: #475e54;
+  --line: #b6c7bb;
+  --accent: #a73720;
+  --selection: #f1c2ac;
+  --terrain-low: #0e3833;
+  --terrain-high: #d9e5cc;
+  --terrain-line: #3f7365;
+  --survey-accent: #cf482b;
+  --ridge-line: #42695c;
   --max-width: 1160px;
   --side: clamp(1.25rem, 4vw, 4.5rem);
   --serif: Georgia, "Times New Roman", "Noto Serif CJK SC", "Songti SC", SimSun, serif;
@@ -19,32 +20,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #111719;
-    --paper-deep: #1a2326;
-    --ink: #edf0ec;
-    --muted: #9eaaab;
-    --line: #334247;
-    --accent: #d65a48;
-    --selection: #60362f;
-    --terrain-low: #172124;
-    --terrain-high: #b9c3bf;
-    --terrain-line: #71858a;
-    --survey-accent: #d65a48;
+    --paper: #0e201e;
+    --paper-deep: #19352f;
+    --ink: #e6efdf;
+    --muted: #b2c7bb;
+    --line: #38584f;
+    --accent: #ff9879;
+    --selection: #773b2e;
+    --terrain-low: #082823;
+    --terrain-high: #c0d9bc;
+    --terrain-line: #4a8279;
+    --survey-accent: #ff8264;
+    --ridge-line: #96bfaf;
   }
 }
 
 :root[data-theme="dark"] {
-  --paper: #111719;
-  --paper-deep: #1a2326;
-  --ink: #edf0ec;
-  --muted: #9eaaab;
-  --line: #334247;
-  --accent: #d65a48;
-  --selection: #60362f;
-  --terrain-low: #172124;
-  --terrain-high: #b9c3bf;
-  --terrain-line: #71858a;
-  --survey-accent: #d65a48;
+  --paper: #0e201e;
+  --paper-deep: #19352f;
+  --ink: #e6efdf;
+  --muted: #b2c7bb;
+  --line: #38584f;
+  --accent: #ff9879;
+  --selection: #773b2e;
+  --terrain-low: #082823;
+  --terrain-high: #c0d9bc;
+  --terrain-line: #4a8279;
+  --survey-accent: #ff8264;
+  --ridge-line: #96bfaf;
 }
 
 *,
@@ -81,13 +84,13 @@ body {
   height: 100vh;
   --terrain-low: var(--paper-deep);
   --terrain-high: var(--paper);
-  --terrain-line: var(--ink);
-  opacity: .15;
+  --terrain-line: var(--ridge-line);
+  opacity: .22;
   pointer-events: none;
   transition: opacity 240ms ease;
 }
 
-.page-home .page-atlas-background { opacity: .18; }
+.page-post .page-atlas-background { opacity: .18; }
 
 /* Soften only the terrain behind the reading column, leaving type and artwork sharp. */
 :root:not([data-atlas-mode="quiet"]) body::before {

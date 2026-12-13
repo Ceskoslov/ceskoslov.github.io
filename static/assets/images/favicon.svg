@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <style>
-    .paper { fill: #eef0ec; }
-    .frame { stroke: #111718; }
-    .contour-main { stroke: #111718; }
-    .contour-secondary { stroke: #52696f; }
-    .survey { stroke: #b84435; }
-    .point { fill: #b84435; stroke: #eef0ec; }
+    .paper { fill: #f5f4eb; }
+    .frame { stroke: #152e28; }
+    .contour-main { stroke: #152e28; }
+    .contour-secondary { stroke: #3f7365; }
+    .survey { stroke: #cf482b; }
+    .point { fill: #cf482b; stroke: #f5f4eb; }
     @media (prefers-color-scheme: dark) {
-      .paper { fill: #111719; }
-      .frame { stroke: #edf0ec; }
-      .contour-main { stroke: #edf0ec; }
-      .contour-secondary { stroke: #71858a; }
-      .survey { stroke: #d65a48; }
-      .point { fill: #d65a48; stroke: #111719; }
+      .paper { fill: #0e201e; }
+      .frame { stroke: #e6efdf; }
+      .contour-main { stroke: #e6efdf; }
+      .contour-secondary { stroke: #4a8279; }
+      .survey { stroke: #ff8264; }
+      .point { fill: #ff8264; stroke: #0e201e; }
     }
   </style>
   <rect class="paper" width="48" height="48" rx="6"/>

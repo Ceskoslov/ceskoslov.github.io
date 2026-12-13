@@ -53,12 +53,20 @@
   }
 
   if (themeButton) {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    function syncThemeColor() {
+      themeColor.content = getComputedStyle(root).getPropertyValue('--paper').trim();
+    }
+    syncThemeColor();
+    addMediaListener(systemTheme, syncThemeColor);
     themeButton.hidden = false;
     themeButton.addEventListener('click', function () {
       const current = root.dataset.theme;
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const prefersDark = systemTheme.matches;
       const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
       root.dataset.theme = next;
+      syncThemeColor();
       try {
         localStorage.setItem('chaos-theme', next);
       } catch (error) {
