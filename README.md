@@ -156,9 +156,6 @@ table of contents. Keep descriptions meaningful, or omit them.
 ### Homepage and sharing
 
 `extra.profile_intro` controls the short homepage introduction independently of About.
-`extra.featured_posts` lists content paths for selected writing; remove entries to hide them.
-Selected Writing and Latest Posts share the same article cards; selections retain the
-configured order and can also appear in the chronological feed.
 The homepage shows the latest six posts; `/writing/` and `/archive/` contain the full list.
 `extra.social_image` provides the default sharing image. An article can override it with
 `social_image` and `social_image_alt` under `[extra]` (paths relative to `static/`).
@@ -171,7 +168,7 @@ theme, tables, and the quiet-reading preference; `atlas.js` owns decorative rend
 Quiet reading persists across pages and skips terrain initialization on the next load.
 WebGL rendering is capped at 1.5 DPR and about two million pixels per canvas. Without
 WebGL, a static CPU-rendered field uses at most about 180,000 pixels; it only redraws
-on resize or palette changes. Reduced motion disables interaction and reveal motion.
+on resize or palette changes. Reduced motion disables interactive motion.
 
 Run the publishing regression checks with Python 3 and Zola:
 

@@ -5,7 +5,7 @@
   const themeButton = document.querySelector('.theme-toggle');
   if (menuButton && navigation) {
     const mobileMenu = window.matchMedia('(max-width: 800px)');
-    const background = [document.querySelector('main'), document.querySelector('.site-footer'), document.querySelector('.site-logo')].filter(Boolean);
+    const background = [document.querySelector('main'), document.querySelector('.site-footer'), document.querySelector('.site-logo'), themeButton].filter(Boolean);
     const links = Array.from(navigation.querySelectorAll('a'));
 
     function setMenu(open, restoreFocus) {

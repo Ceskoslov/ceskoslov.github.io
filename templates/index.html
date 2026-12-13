@@ -1,89 +1,45 @@
 {% extends "base.html" %}
 
-{% block title %}{{ section.title }}{% endblock title %}
 {% block body_class %}page-home{% endblock body_class %}
 
 {% block content %}
 {% set writing = get_section(path="writing/_index.md") %}
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero__index" aria-hidden="true">PROFILE / 001</div>
-  <div class="hero__content">
-    <p class="eyebrow"><span></span> About / Profile</p>
-    <h1 id="hero-title" class="atlas-reveal atlas-reveal--hero" data-atlas-reveal>
-      <span class="atlas-reveal__line"><span class="atlas-reveal__inner">{{ section.title }}</span></span>
-    </h1>
-    <div class="hero__profile">
-      <p>{{ config.extra.profile_intro }}</p>
-      <p><a href="{{ get_url(path='about/') | safe }}">About & contact ↗</a></p>
-    </div>
+  <div>
+    <p class="eyebrow">Personal journal</p>
+    <h1 id="hero-title">{{ section.title | replace(from=" Atlas", to="") }} <em>Atlas</em></h1>
+    <p class="hero-intro">{{ config.extra.profile_intro }}</p>
+    <a class="profile-link" href="{{ get_url(path='@/about.md') | safe }}">About &amp; contact ↗</a>
   </div>
-  <aside class="hero__specimens" aria-label="Generated terrain specimen and language fragments">
+  <div class="landscape" aria-hidden="true">
     <div class="hero__specimen-frame" aria-hidden="true">
       <canvas class="hero__specimen-canvas" data-hero-specimen></canvas>
       <span class="hero__specimen-cross"></span>
       <span class="hero__specimen-index">SPECIMEN / 001</span>
       <span class="hero__specimen-scale">0&nbsp;&nbsp;&nbsp;2400 M</span>
     </div>
-    <div class="hero__specimen-meta">
-      <span><small>DE / 01</small><b>Weltnacht.</b></span>
-      <span><small>ZH / 02</small><b>絮。</b></span>
-      <span><small>EL / 03</small><b>μετεμψύχωσις</b></span>
+    <div class="page-atlas-readout" data-atlas-readout aria-hidden="true">
+      <span>X <b data-atlas-x>050.00</b></span>
+      <span>Y <b data-atlas-y>050.00</b></span>
+      <span>ALT <b data-atlas-alt>0000</b>M</span>
     </div>
-  </aside>
-</section>
-
-{% if config.extra.featured_posts %}
-<section class="post-feed post-feed--selected" aria-labelledby="featured-posts">
-  <header class="section-heading">
-    <h2 id="featured-posts" class="atlas-reveal atlas-reveal--section" data-atlas-reveal>
-      <span class="atlas-reveal__line"><span class="atlas-reveal__inner">Selected Writing</span></span>
-    </h2>
-    <span>CURATED</span>
-  </header>
-  <div class="post-grid">
-    {% for path in config.extra.featured_posts %}
-      {% set selected = get_page(path=path) %}
-      {% if not selected.draft %}
-      {{<post_card post={selected} default_language={config.default_language} featured={loop.first} />}}
-      {% endif %}
-    {% endfor %}
+    <span class="plate">Fig. 01 &nbsp; / &nbsp; Mille plateaux</span>
   </div>
 </section>
-{% endif %}
 
 <section class="post-feed" aria-labelledby="latest-posts">
   <header class="section-heading">
-    <h2 id="latest-posts" class="atlas-reveal atlas-reveal--section" data-atlas-reveal>
-      <span class="atlas-reveal__line"><span class="atlas-reveal__inner">Latest Posts</span></span>
-    </h2>
-    <span>{{ writing.pages | length }} POST{% if writing.pages | length != 1 %}S{% endif %}</span>
+    <h2 id="latest-posts">Latest Posts</h2>
+    <a href="{{ get_url(path='@/writing/_index.md') | safe }}">All posts ({{ writing.pages | length }}) →</a>
   </header>
-
-  {% if writing.pages %}
-    <div class="post-grid">
-      {% for post in writing.pages %}
-        {% if loop.index <= 6 %}
-        {{<post_card post default_language={config.default_language} featured={loop.first} />}}
-        {% endif %}
-      {% endfor %}
-    </div>
-    <p class="feed-more"><a href="{{ get_url(path='writing/') | safe }}">All posts →</a> · <a href="{{ get_url(path='archive/') | safe }}">Browse the archive</a></p>
-  {% else %}
-    <div class="empty-state">
-      <p>It is quiet here for now.</p>
-      <span>Add the first Markdown post to <code>content/writing</code>.</span>
-    </div>
-  {% endif %}
+  <div class="post-grid">
+    {% for post in writing.pages %}
+      {% if loop.index <= 6 %}{{<post_card post default_language={config.default_language} />}}{% endif %}
+    {% else %}
+      <p>No posts yet.</p>
+    {% endfor %}
+  </div>
 </section>
 
-<section class="manifesto atlas-reveal" data-atlas-reveal aria-labelledby="manifesto-title">
-  <p aria-hidden="true">*</p>
-  <blockquote id="manifesto-title">
-    <span class="manifesto__line">D'où venons-nous?</span>
-    <span class="manifesto__line">Que sommes-nous?</span>
-    <span class="manifesto__line">Où allons-nous?</span>
-  </blockquote>
-  <span class="manifesto__axis">— NOTES ON ...</span>
-  <i class="manifesto__scan" aria-hidden="true"></i>
-</section>
+<blockquote class="manifesto" lang="fr">D’où venons-nous? Que sommes-nous? Où allons-nous?</blockquote>
 {% endblock content %}

@@ -29,10 +29,6 @@ anchors = "on"
 
 [extra]
 author = "ceskoslov"
-profile_intro = "Notes on ..."
-featured_posts = [
-  "writing/2026-09-17-building-a-trustworthy-agent-runtime.md",
-  "writing/2026-08-19-building-a-living-atlas.md",
-]
+profile_intro = "Notes on software, design, and everyday life."
 social_image = "assets/images/social-card.png"
 github_username = "ceskoslov"

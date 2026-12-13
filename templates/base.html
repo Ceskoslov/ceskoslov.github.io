@@ -1,133 +1,238 @@
 <!doctype html>
-<html lang="{% if page %}{{<article_language post={page} default_language={config.default_language} />}}{% else %}{{ config.default_language }}{% endif %}">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#eef0ec">
-    <meta name="color-scheme" content="light dark">
-    <script>
-      try {
-        const theme = localStorage.getItem('chaos-theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-        if (localStorage.getItem('atlas-mode') === 'quiet') document.documentElement.dataset.atlasMode = 'quiet';
-      } catch (error) { /* System theme remains available without storage. */ }
-    </script>
+<html
+    lang="{% if page %}{{<article_language post={page} default_language={config.default_language} />}}{% else %}{{ config.default_language }}{% endif %}"
+>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#f8f6ef" />
+        <meta name="color-scheme" content="light dark" />
+        <script>
+            try {
+                const theme = localStorage.getItem("chaos-theme");
+                if (theme === "light" || theme === "dark")
+                    document.documentElement.dataset.theme = theme;
+                if (localStorage.getItem("atlas-mode") === "quiet")
+                    document.documentElement.dataset.atlasMode = "quiet";
+            } catch (error) {
+                /* System theme remains available without storage. */
+            }
+        </script>
 
-    {% if page %}
-      {% set meta_title = page.title ~ " · " ~ config.title %}
-      {% set meta_description = page.description | default(value=config.description) %}
-    {% elif term %}
-      {% set meta_title = "#" ~ term.name ~ " · " ~ config.title %}
-      {% set meta_description = "Posts tagged " ~ term.name ~ "." %}
-    {% elif taxonomy %}
-      {% set meta_title = "Tags · " ~ config.title %}
-      {% set meta_description = "Browse essays and notes by topic." %}
-    {% elif section %}
-      {% set meta_title = section.title | default(value=config.title) %}
-      {% set meta_description = section.description | default(value=config.description) %}
-    {% else %}
-      {% set meta_title = config.title %}
-      {% set meta_description = config.description %}
-    {% endif %}
-    <title>{% block title %}{{ meta_title }}{% endblock title %}</title>
-    <meta name="description" content="{{ meta_description }}">
-    <meta name="author" content="{{ config.extra.author }}">
-    <meta property="og:title" content="{{ meta_title }}">
-    <meta property="og:description" content="{{ meta_description }}">
-    <meta property="og:type" content="{% if page and page.date %}article{% else %}website{% endif %}">
-    {% if current_url %}
-      <meta property="og:url" content="{{ current_url | safe }}">
-      <link rel="canonical" href="{{ current_url | safe }}">
-    {% endif %}
-    {% if page and page.date %}
-      <meta property="article:published_time" content="{{ page.date }}">
-      {% if page.updated %}<meta property="article:modified_time" content="{{ page.updated }}">{% endif %}
-    {% endif %}
-    {% if page and page.extra.social_image %}
-      {% set social_image = page.extra.social_image %}
-      {% set social_alt = page.extra.social_image_alt | default(value=page.title) %}
-    {% else %}
-      {% set social_image = config.extra.social_image %}
-      {% set social_alt = config.title ~ " — notes on software, design, and everyday life" %}
-    {% endif %}
-    <meta property="og:image" content="{{ get_url(path=social_image) | safe }}">
-    <meta property="og:image:alt" content="{{ social_alt }}">
-    <meta name="twitter:image" content="{{ get_url(path=social_image) | safe }}">
-    <meta name="twitter:image:alt" content="{{ social_alt }}">
-    <meta name="twitter:title" content="{{ meta_title }}">
-    <meta name="twitter:description" content="{{ meta_description }}">
-    <meta property="og:site_name" content="{{ config.title }}">
-    <meta name="twitter:card" content="summary_large_image">
+        {% if page %} {% set meta_title = page.title ~ " · " ~ config.title %}
+        {% set meta_description = page.description |
+        default(value=config.description) %} {% elif term %} {% set meta_title =
+        "#" ~ term.name ~ " · " ~ config.title %} {% set meta_description =
+        "Posts tagged " ~ term.name ~ "." %} {% elif taxonomy %} {% set
+        meta_title = "Tags · " ~ config.title %} {% set meta_description =
+        "Browse essays and notes by topic." %} {% elif section %} {% set
+        meta_title = section.title | default(value=config.title) %} {% set
+        meta_description = section.description |
+        default(value=config.description) %} {% else %} {% set meta_title =
+        config.title %} {% set meta_description = config.description %} {% endif %}
+        <title>{% block title %}{{ meta_title }}{% endblock title %}</title>
+        <meta name="description" content="{{ meta_description }}" />
+        <meta name="author" content="{{ config.extra.author }}" />
+        <meta property="og:title" content="{{ meta_title }}" />
+        <meta property="og:description" content="{{ meta_description }}" />
+        <meta
+            property="og:type"
+            content="{% if page and page.date %}article{% else %}website{% endif %}"
+        />
+        {% if current_url %}
+        <meta property="og:url" content="{{ current_url | safe }}" />
+        <link rel="canonical" href="{{ current_url | safe }}" />
+        {% endif %} {% if page and page.date %}
+        <meta property="article:published_time" content="{{ page.date }}" />
+        {% if page.updated %}
+        <meta property="article:modified_time" content="{{ page.updated }}" />
+        {% endif %} {% endif %} {% if page and page.extra.social_image %} {% set
+        social_image = page.extra.social_image %} {% set social_alt =
+        page.extra.social_image_alt | default(value=page.title) %} {% else %} {%
+        set social_image = config.extra.social_image %} {% set social_alt =
+        config.title ~ " — notes on ..." %} {% endif %}
+        <meta
+            property="og:image"
+            content="{{ get_url(path=social_image) | safe }}"
+        />
+        <meta property="og:image:alt" content="{{ social_alt }}" />
+        <meta
+            name="twitter:image"
+            content="{{ get_url(path=social_image) | safe }}"
+        />
+        <meta name="twitter:image:alt" content="{{ social_alt }}" />
+        <meta name="twitter:title" content="{{ meta_title }}" />
+        <meta name="twitter:description" content="{{ meta_description }}" />
+        <meta property="og:site_name" content="{{ config.title }}" />
+        <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="icon" href="{{ get_url(path='assets/images/favicon.svg', cachebust=true) | safe }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ get_url(path='assets/css/style.css', cachebust=true) | safe }}">
-    <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path='atom.xml') | safe }}">
-    <script defer src="{{ get_url(path='assets/js/main.js', cachebust=true) | safe }}"></script>
-    <script defer src="{{ get_url(path='assets/js/atlas.js', cachebust=true) | safe }}"></script>
-  </head>
-  <body class="{% block body_class %}page-default{% endblock body_class %}">
-    <a class="skip-link" href="#content">Skip to content</a>
+        <link
+            rel="icon"
+            href="{{ get_url(path='assets/images/favicon.svg', cachebust=true) | safe }}"
+            type="image/svg+xml"
+        />
+        <link
+            rel="stylesheet"
+            href="{{ get_url(path='assets/css/style.css', cachebust=true) | safe }}"
+        />
+        <link
+            rel="alternate"
+            type="application/atom+xml"
+            title="{{ config.title }}"
+            href="{{ get_url(path='atom.xml') | safe }}"
+        />
+        <script
+            defer
+            src="{{ get_url(path='assets/js/main.js', cachebust=true) | safe }}"
+        ></script>
+        <script
+            defer
+            src="{{ get_url(path='assets/js/atlas.js', cachebust=true) | safe }}"
+        ></script>
+    </head>
+    <body class="{% block body_class %}page-default{% endblock body_class %}">
+        <a class="skip-link" href="#content">Skip to content</a>
 
-    <div class="chaos-field" aria-hidden="true">
-      <span class="chaos-field__dot"></span>
-      <span class="chaos-field__cross">+</span>
-      <span class="chaos-field__circle"></span>
-    </div>
+        <canvas
+            class="page-atlas-background"
+            data-atlas-background
+            aria-hidden="true"
+        ></canvas>
 
-    <canvas class="page-atlas-background" data-atlas-background aria-hidden="true"></canvas>
-    <div class="page-atlas-readout" data-atlas-readout aria-hidden="true">
-      <span>X <b data-atlas-x>050.00</b></span>
-      <span>Y <b data-atlas-y>050.00</b></span>
-      <span>ALT <b data-atlas-alt>0000</b>M</span>
-    </div>
+        {% set nav_path = current_path | default(value="") %}
+        <header class="site-header">
+            <a
+                class="site-logo"
+                href="{{ config.base_url | safe }}"
+                aria-label="{{ config.title }} home"
+                {% if nav_path == "/" %}
+                aria-current="page"
+                {% endif %}
+            >
+                <svg
+                    class="site-logo__mark"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                >
+                    <path
+                        class="site-logo__frame"
+                        d="M2 11V2h9M37 2h9v9M46 37v9h-9M11 46H2v-9"
+                    ></path>
+                    <path class="site-logo__survey" d="M31 5v38M5 17h38"></path>
+                    <path
+                        class="site-logo__contour site-logo__contour--outer"
+                        d="M8.5 29.5C7.2 20.4 13.1 10.2 22.7 8.5c9.1-1.6 18 4.3 17.5 13.6-.4 9.2-6.1 18.4-15.9 18-9.3-.3-14.6-4-15.8-10.6Z"
+                    ></path>
+                    <path
+                        class="site-logo__contour site-logo__contour--middle"
+                        d="M14.6 27.6c-.8-6.2 3.1-12.4 9.5-13.6 6-1.1 11 3.2 10.7 9.1-.3 6.1-4.3 11.3-10.6 10.9-5.6-.3-9.1-2.4-9.6-6.4Z"
+                    ></path>
+                    <path
+                        class="site-logo__contour site-logo__contour--inner"
+                        d="M20.1 25.8c-.3-3.4 1.7-6.3 5.1-6.6 3.6-.3 5.7 2.4 5.2 5.7-.4 3.2-2.8 5-6 4.5-2.7-.4-4.1-1.7-4.3-3.6Z"
+                    ></path>
+                    <circle
+                        class="site-logo__point"
+                        cx="31"
+                        cy="17"
+                        r="2.2"
+                    ></circle>
+                </svg>
+                <span class="site-logo__wordmark">
+                    <b>{{ config.title | upper }}</b>
+                    <small>Mille plateaux</small>
+                </span>
+            </a>
 
-    {% set nav_path = current_path | default(value="") %}
-    <header class="site-header">
-      <a class="site-logo" href="{{ config.base_url | safe }}" aria-label="{{ config.title }} home"{% if nav_path == '/' %} aria-current="page"{% endif %}>
-        <svg class="site-logo__mark" viewBox="0 0 48 48" aria-hidden="true">
-          <path class="site-logo__frame" d="M2 11V2h9M37 2h9v9M46 37v9h-9M11 46H2v-9"></path>
-          <path class="site-logo__survey" d="M31 5v38M5 17h38"></path>
-          <path class="site-logo__contour site-logo__contour--outer" d="M8.5 29.5C7.2 20.4 13.1 10.2 22.7 8.5c9.1-1.6 18 4.3 17.5 13.6-.4 9.2-6.1 18.4-15.9 18-9.3-.3-14.6-4-15.8-10.6Z"></path>
-          <path class="site-logo__contour site-logo__contour--middle" d="M14.6 27.6c-.8-6.2 3.1-12.4 9.5-13.6 6-1.1 11 3.2 10.7 9.1-.3 6.1-4.3 11.3-10.6 10.9-5.6-.3-9.1-2.4-9.6-6.4Z"></path>
-          <path class="site-logo__contour site-logo__contour--inner" d="M20.1 25.8c-.3-3.4 1.7-6.3 5.1-6.6 3.6-.3 5.7 2.4 5.2 5.7-.4 3.2-2.8 5-6 4.5-2.7-.4-4.1-1.7-4.3-3.6Z"></path>
-          <circle class="site-logo__point" cx="31" cy="17" r="2.2"></circle>
-        </svg>
-        <span class="site-logo__wordmark">
-          <b>{{ config.title | upper }}</b>
-          <small>Mille plateaux</small>
-        </span>
-      </a>
+            <button
+                class="theme-toggle"
+                type="button"
+                aria-label="Toggle color theme"
+                title="Toggle color theme"
+                hidden
+            >
+                <span class="theme-toggle__icon" aria-hidden="true">◐</span>
+            </button>
+            <button
+                class="menu-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="site-navigation"
+            >
+                <span></span><span></span>
+                <span class="sr-only">Toggle navigation menu</span>
+            </button>
 
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation">
-        <span></span><span></span>
-        <span class="sr-only">Toggle navigation menu</span>
-      </button>
+            <nav
+                class="site-nav"
+                id="site-navigation"
+                aria-label="Main navigation"
+            >
+                <a
+                    href="{{ get_url(path='@/writing/_index.md') | safe }}"
+                    {% if nav_path is starting_with(pat="/writing/") %}
+                    class="is-active"
+                    {% endif %}{% if nav_path == "/writing/" %}
+                    aria-current="page"
+                    {% endif %}
+                    >Posts</a
+                >
+                <a
+                    href="{{ get_url(path='@/archive.md') | safe }}"
+                    {% if nav_path == "/archive/" %}
+                    class="is-active"
+                    aria-current="page"
+                    {% endif %}
+                    >Archive</a
+                >
+                <a
+                    href="{{ get_url(path='tags', trailing_slash=true) | safe }}"
+                    {% if nav_path is starting_with(pat="/tags/") %}
+                    class="is-active"
+                    {% endif %}{% if nav_path == "/tags/" %}
+                    aria-current="page"
+                    {% endif %}
+                    >Tags</a
+                >
+                <a
+                    href="{{ get_url(path='@/about.md') | safe }}"
+                    {% if nav_path == "/about/" %}
+                    class="is-active"
+                    aria-current="page"
+                    {% endif %}
+                    >About</a
+                >
+            </nav>
+        </header>
 
-      <nav class="site-nav" id="site-navigation" aria-label="Main navigation">
-        <a href="{{ get_url(path='@/writing/_index.md') | safe }}"{% if nav_path is starting_with(pat="/writing/") %} class="is-active"{% endif %}{% if nav_path == '/writing/' %} aria-current="page"{% endif %}>Posts</a>
-        <a href="{{ get_url(path='@/archive.md') | safe }}"{% if nav_path == '/archive/' %} class="is-active" aria-current="page"{% endif %}>Archive</a>
-        <a href="{{ get_url(path='tags', trailing_slash=true) | safe }}"{% if nav_path is starting_with(pat="/tags/") %} class="is-active"{% endif %}{% if nav_path == '/tags/' %} aria-current="page"{% endif %}>Tags</a>
-        <a href="{{ get_url(path='@/about.md') | safe }}"{% if nav_path == '/about/' %} class="is-active" aria-current="page"{% endif %}>About</a>
-      </nav>
-    </header>
+        <main id="content">{% block content %}{% endblock content %}</main>
 
-    <main id="content">
-      {% block content %}{% endblock content %}
-    </main>
-
-    <footer class="site-footer">
-      <div class="site-footer__line" aria-hidden="true"></div>
-      <div class="site-footer__inner">
-        <p>© {{ now() | date(format="%Y") }} {{ config.extra.author }} · Built with Zola.</p>
-        <div class="site-footer__links">
-          <a href="{{ get_url(path='atom.xml') | safe }}">Subscribe (Atom)</a>
-          <a href="https://github.com/{{ config.extra.github_username }}" rel="me">GitHub</a>
-          <button class="quiet-toggle" type="button" aria-pressed="false" hidden>Quiet reading</button>
-          <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme" hidden>
-            <span class="theme-toggle__icon" aria-hidden="true">◐</span>
-          </button>
-        </div>
-      </div>
-    </footer>
-  </body>
+        <footer class="site-footer">
+            <div class="site-footer__line" aria-hidden="true"></div>
+            <div class="site-footer__inner">
+                <p>
+                    © {{ now() | date(format="%Y") }} {{ config.extra.author }}
+                    · Built with Zola.
+                </p>
+                <div class="site-footer__links">
+                    <a href="{{ get_url(path='atom.xml') | safe }}"
+                        >Subscribe (Atom)</a
+                    >
+                    <a
+                        href="https://github.com/{{ config.extra.github_username }}"
+                        rel="me"
+                        >GitHub</a
+                    >
+                    <button
+                        class="quiet-toggle"
+                        type="button"
+                        aria-pressed="false"
+                        hidden
+                    >
+                        Quiet reading
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </body>
 </html>
