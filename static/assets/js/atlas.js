@@ -309,7 +309,8 @@
 
   // One height field for the projected surface and the static, back-to-front drawing.
   function buildRelief(atlas) {
-    const columns = 256;
+    // 340 × 192 stays within WebGL 1's 16-bit element index limit.
+    const columns = 340;
     const rows = 192;
     const points = new Float32Array(columns * rows * 3);
     const indices = new Uint16Array((columns - 1) * (rows - 1) * 6);
@@ -323,13 +324,19 @@
         const x = (u - 0.5) * 3;
         const k = j * columns + i;
         const height = atlas.sample(u, z);
-        // Two winding ridges frame the comparatively level reading area.
+        // Branches follow the flanks of each main ridge into the valley.
         const crest = 1.05 - 0.45 * z + 0.105 * Math.sin(15 * z + Math.sign(x));
-        const ridge = Math.exp(-Math.pow((Math.abs(x) - crest) / 0.25, 2));
-        const fold = Math.sin(22 * z + 4 * x) * 0.11 + Math.sin(53 * x + z * 18) * 0.018;
+        const offsetFromCrest = Math.abs(x) - crest;
+        const ridge = Math.exp(-Math.pow(offsetFromCrest / 0.25, 2));
+        const branch = Math.exp(-Math.pow((offsetFromCrest + 0.23 + 0.055 * Math.cos(19 * z + x * 4)) / 0.105, 2));
+        const channel = Math.sin(39 * x + 22 * z + 2.6 * Math.sin(14 * z - 6 * x));
+        const fold = 0.11 * Math.sin(22 * z + 4 * x)
+          + 0.043 * channel
+          + 0.012 * Math.sin(103 * x + 63 * z + channel * 1.7)
+          + 0.009 * Math.sin(53 * x + z * 18);
         points[k * 3] = x;
         points[k * 3 + 1] = z;
-        points[k * 3 + 2] = taper * (0.16 + ridge) * (0.13 + height * 0.63 + fold);
+        points[k * 3 + 2] = taper * (0.24 + ridge + branch * 0.39) * (0.13 + height * 0.65 + fold);
         if (i && j) {
           indices[offset++] = k - columns - 1;
           indices[offset++] = k - columns;
@@ -368,12 +375,14 @@
     varying highp vec2 v_surface;
     void main() {
       // Filter the projected transects in screen space, including steep slopes.
-      float row = v_surface.x * clamp(u_resolution.y / 5.5, 84.0, 182.0);
+      float row = (v_surface.x - v_surface.y * 0.68) * clamp(u_resolution.y / 3.15, 110.0, 360.0);
       float span = max(fwidth(row), 0.001);
-      float line = 1.0 - smoothstep(0.08, 0.95, abs(fract(row + 0.5) - 0.5) / span);
+      float line = 1.0 - smoothstep(0.02, 0.79, abs(fract(row + 0.5) - 0.5) / span);
+      // Emphasize every fifth contour without changing the spacing in the center.
+      float major = 1.0 - smoothstep(0.05, 1.2, abs(fract(row / 5.0 + 0.5) - 0.5) * 5.0 / span);
       float slope = clamp(dFdx(v_surface.y) * u_resolution.x * 0.09, -1.0, 1.0);
       float edge = smoothstep(0.04, 0.42, v_surface.y);
-      float ink = (0.22 + 0.72 * edge) * line + edge * (0.09 + 0.08 * slope);
+      float ink = (0.27 + 0.50 * edge) * (0.72 * line + 0.72 * major) + edge * (0.13 + 0.12 * slope);
       gl_FragColor = vec4(mix(u_terrain_high, u_terrain_line, min(ink, 1.0)), 1.0);
     }
   `;
@@ -569,10 +578,10 @@
       const { width, height } = buffer;
       context.fillStyle = 'rgb(' + terrainHighColor.join(',') + ')';
       context.strokeStyle = 'rgb(' + terrainLineColor.join(',') + ')';
-      context.lineWidth = 0.7;
       const scale = reliefScale * Math.min(1, 0.48 + displayWidth / displayHeight * 0.45);
-      const step = Math.max(1, Math.round(rows * 3 / height));
+      const step = Math.max(1, Math.round(rows * 2 / height));
       for (let j = 0; j < rows; j += step) {
+        context.lineWidth = (j / step) % 5 === 0 ? 0.95 : 0.52;
         const z = j / (rows - 1);
         const w = 1.3 - 0.6 * z;
         context.beginPath();

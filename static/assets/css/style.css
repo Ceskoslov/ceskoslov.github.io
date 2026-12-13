@@ -88,7 +88,30 @@ body {
 }
 
 .page-home .page-atlas-background { opacity: .18; }
-.page-post .page-atlas-background { opacity: .10; }
+
+/* Soften only the terrain behind the reading column, leaving type and artwork sharp. */
+:root:not([data-atlas-mode="quiet"]) body::before {
+  --reading-width: min(52vw, 46rem);
+  --falloff: min(21vw, 16rem);
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 20%, transparent);
+  --softness: 1.35px;
+  -webkit-backdrop-filter: blur(var(--softness));
+  backdrop-filter: blur(var(--softness));
+  mask-image: linear-gradient(to right, transparent, black var(--falloff), black calc(100% - var(--falloff)), transparent);
+  width: calc(var(--reading-width) + 2 * var(--falloff));
+  margin-inline: auto;
+}
+
+:root:not([data-atlas-mode="quiet"]) .page-post::before {
+  --reading-width: min(70vw, 48rem);
+  --falloff: min(15vw, 13rem);
+  --softness: 2px;
+}
 
 .page-atlas-readout {
   position: absolute;
